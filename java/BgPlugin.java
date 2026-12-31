@@ -1,4 +1,4 @@
-package pk.smaa.stylebywafa;
+package pk.smaa.stylebytq;
 
 import android.Manifest;
 import android.content.Context;

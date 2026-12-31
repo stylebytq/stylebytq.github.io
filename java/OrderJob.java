@@ -1,4 +1,4 @@
-package pk.smaa.stylebywafa;
+package pk.smaa.stylebytq;
 
 import android.app.Notification;
 import android.app.NotificationChannel;

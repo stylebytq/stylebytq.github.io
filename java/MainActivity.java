@@ -1,4 +1,4 @@
-package pk.smaa.stylebywafa;
+package pk.smaa.stylebytq;
 
 import android.content.SharedPreferences;
 import android.os.Bundle;

@@ -39,7 +39,7 @@ jobs:
 
       - name: Native update plugin and activity
         run: |
-          D=android/app/src/main/java/pk/smaa/stylebywafa
+          D=android/app/src/main/java/pk/smaa/stylebytq
           mkdir -p $D
           cp java/*.java $D/
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n</manifest>#; s#</application>#    <service android:name=".OrderJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />\n    </application>#; s#android:allowBackup="true"#android:allowBackup="false"#' android/app/src/main/AndroidManifest.xml
@@ -91,7 +91,7 @@ jobs:
 
       - name: Rename APK and pack the web files (self-update bundle)
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk Style-by-Wafa.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk Style-by-TQ.apk
           cd android/app/src/main/assets/public && zip -qr "$GITHUB_WORKSPACE/www.zip" . && cd "$GITHUB_WORKSPACE" && ls -l www.zip
 
       - name: Second download address for the web bundle (ota branch)
@@ -110,8 +110,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
-          name: Style by Wafa ${{ github.run_number }}
+          name: Style by TQ ${{ github.run_number }}
           body: "need=1 sha=${{ steps.ota.outputs.sha }}"
           files: |
-            Style-by-Wafa.apk
+            Style-by-TQ.apk
             www.zip
