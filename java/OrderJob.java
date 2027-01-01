@@ -24,7 +24,7 @@ import java.net.URL;
 /** About every 15 minutes, also while the app is closed: is there a new order? */
 public class OrderJob extends JobService {
     static final String BOX = "duk.bg", CH = "orders";
-    static final int ID = 4101;
+    static final int ID = 4101, TALK = 4102;
 
     static void start(Context c) {
         JobScheduler s = (JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE);
@@ -32,7 +32,7 @@ public class OrderJob extends JobService {
         s.schedule(new JobInfo.Builder(ID, new ComponentName(c, OrderJob.class)).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPeriodic(15 * 60 * 1000L).setPersisted(true).build());
     }
     static void stop(Context c) { ((JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE)).cancel(ID); clear(c); }
-    static void clear(Context c) { ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(ID); }
+    static void clear(Context c) { ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(ID); ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(TALK); }
 
     @Override
     public boolean onStartJob(final JobParameters p) {
@@ -68,16 +68,18 @@ public class OrderJob extends JobService {
         JSONObject r = new JSONObject(o.toString("UTF-8"));
         if (r.optInt("ok") != 1) { if (r.optInt("auth") == 1) stop(this); return; }
         int n = r.optInt("n"), last = r.optInt("last"), seen = b.getInt("seen", -1);
-        if (seen >= 0 && last > seen && n > 0) tell(n);
+        if (seen >= 0 && last > seen && n > 0) tell(ID, "🔔 نیا آرڈر آیا", n == 1 ? "ایک آرڈر آپ کا انتظار کر رہا ہے" : n + " آرڈر آپ کا انتظار کر رہے ہیں");
+        int cn = r.optInt("cn"); long cl = r.optLong("cl"), heard = b.getLong("chat", 0L);
+        if (cl > heard && cn > 0) { tell(TALK, "💬 گاہک کا پیغام آیا", cn == 1 ? "ایک گاہک نے لکھا ہے" : cn + " گاہکوں نے لکھا ہے"); b.edit().putLong("chat", cl).apply(); }
         if (last != seen) b.edit().putInt("seen", last).apply();
     }
 
-    private void tell(int n) {
+    private void tell(int id, String head, String line) {
         NotificationManager m = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         Notification.Builder x;
         if (Build.VERSION.SDK_INT >= 26) { m.createNotificationChannel(new NotificationChannel(CH, "نئے آرڈر", NotificationManager.IMPORTANCE_HIGH)); x = new Notification.Builder(this, CH); }
         else x = new Notification.Builder(this).setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL);
-        PendingIntent go = PendingIntent.getActivity(this, 1, new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        m.notify(ID, x.setSmallIcon(android.R.drawable.ic_menu_agenda).setContentTitle("🔔 نیا آرڈر آیا").setContentText(n == 1 ? "ایک آرڈر آپ کا انتظار کر رہا ہے" : n + " آرڈر آپ کا انتظار کر رہے ہیں").setAutoCancel(true).setContentIntent(go).build());
+        PendingIntent go = PendingIntent.getActivity(this, id, new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        m.notify(id, x.setSmallIcon(android.R.drawable.ic_menu_agenda).setContentTitle(head).setContentText(line).setAutoCancel(true).setContentIntent(go).build());
     }
 }

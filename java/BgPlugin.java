@@ -27,7 +27,7 @@ public class BgPlugin extends Plugin {
 
     @PluginMethod
     public void seen(PluginCall call) {
-        box().edit().putInt("seen", call.getInt("no", 0)).apply();
+        box().edit().putInt("seen", call.getInt("no", 0)).putLong("chat", Math.max(box().getLong("chat", 0L), call.getData().optLong("chat", 0L))).apply();
         OrderJob.clear(getContext());
         call.resolve();
     }
